@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Lint, tests and real speech models
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: bus
+          POSTGRES_PASSWORD: bus
+          POSTGRES_DB: bus
+        ports: ["55432:5432"]
+        options: --health-cmd "pg_isready -U bus" --health-interval 2s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - uses: actions/cache@v4
+        with:
+          path: models
+          key: speech-models-v1
+      - name: Download speech models and load the demo data
+        run: uv run bus-agent setup
+      - run: uv run pytest -v
