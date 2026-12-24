@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets
+.env
+
+# Downloaded speech models
+/models/
+
+# Results of local test calls (the curated report is in evals/)
+/recordings/
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
