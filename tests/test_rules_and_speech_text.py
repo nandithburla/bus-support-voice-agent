@@ -70,6 +70,11 @@ def test_doubles_zeros_and_teens():
     assert spoken_digits("nineteen eighty") == "1980"
 
 
+def test_words_that_sound_like_digits_count_only_among_digits():
+    assert spoken_digits("Tu, to, for, ate.") == "2248"
+    assert spoken_digits("I want to ask for help") == ""
+
+
 @pytest.mark.parametrize(
     "said", ["Yes.", "yes please", "Yeah, go ahead", "OK", "Sure.", "please do it"]
 )

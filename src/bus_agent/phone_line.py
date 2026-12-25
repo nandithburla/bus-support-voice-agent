@@ -40,7 +40,7 @@ class PhoneLine:
         socket: Socket,
         stream_id: str,
         conversation: Conversation,
-        transcribe: Callable[[np.ndarray], str],
+        transcribe: Callable[[np.ndarray, bool], str],
         speak: Callable[[str], np.ndarray],
         show_transcript: bool = False,
         silence_seconds: float = SILENCE_SECONDS,
@@ -170,7 +170,7 @@ class PhoneLine:
                 continue
             if isinstance(heard, str):
                 return heard
-            return await asyncio.to_thread(self.transcribe, heard)
+            return await asyncio.to_thread(self.transcribe, heard, self.conversation.expects_digits)
 
     async def _say(self, reply: Reply) -> None:
         self._reply_number += 1

@@ -34,7 +34,7 @@ TICKET_SECONDS = 60
 class Services:
     db: Database
     model: Model
-    transcribe: Callable[[np.ndarray], str]
+    transcribe: Callable[[np.ndarray, bool], str]
     speak: Callable[[str], np.ndarray]
     clock: Callable[[], datetime] = lambda: datetime.now(TIMEZONE)
 

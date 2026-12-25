@@ -62,6 +62,11 @@ _CLAIMS_ACTION = re.compile(
     r"(?:cancell?ed|refunded|credited|processed|rescheduled|booked|changed|transferred)\b",
     re.IGNORECASE,
 )
+# Internal words a caller should never hear.
+_INTERNAL = re.compile(
+    r"\btools?\b|trip_?status|cancel_?trip|delay_?compensation|transfer_?to_?human|end_?call",
+    re.IGNORECASE,
+)
 _NUMBER = re.compile(r"\d[\d,]*")
 
 
@@ -122,6 +127,10 @@ class Conversation:
         """The caller spoke before the last sentence ended, so they may have missed the amount."""
         self._offer_is_fresh = False
 
+    @property
+    def expects_digits(self) -> bool:
+        return self.pending is not None and not self.verified
+
     def silence(self) -> Reply:
         return self._say(Reply("Are you still there?"))
 
@@ -170,6 +179,12 @@ class Conversation:
         if _CLAIMS_ACTION.search(answer):
             log.warning("Blocked an action the model only claimed: %s", answer)
             return Reply("I haven't changed anything yet. What would you like me to do?")
+        if _INTERNAL.search(answer):
+            log.warning("Blocked internal wording: %s", answer)
+            return Reply(
+                "I can check on your bus, cancel a trip, or connect you to a colleague."
+                " What would you like?"
+            )
         known = _numbers(POLICIES + question + self._messages()[1]["content"])
         if _numbers(answer) - known:
             log.warning("Blocked a number that is in no source: %s", answer)
@@ -227,8 +242,9 @@ class Conversation:
 
     def _check_code(self, text: str) -> Reply | None:
         digits = spoken_digits(text)
-        # "One moment" also contains a digit, so the words have to be mostly digits.
-        if not digits or len(text.split()) > len(digits) + 6:
+        # "One moment, please" also contains a digit, so part of a code must be said on its own.
+        extra_words = 8 if len(digits) >= CODE_LENGTH else 1
+        if not digits or len(text.split()) > len(digits) + extra_words:
             if is_no(text):
                 self.pending = None
                 return Reply("That's fine, I haven't changed anything. Is there anything else?")

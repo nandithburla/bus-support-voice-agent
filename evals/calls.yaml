@@ -1,5 +1,5 @@
 # Spoken test calls. Each one is phoned to the running agent, and judged by what is
-# in the database afterwards, not by what the agent said.
+# in the database afterwards, and by the phrases listed under `says`.
 # "keys:" types on the keypad, and "interrupt:" talks over the agent.
 #   payout: "<kind> <rupees>" or none      handoff: true or false
 
@@ -15,6 +15,7 @@
   phone: "+919000000001"
   lines: ["Please cancel my trip.", "Four, two, seven, one.", "How long will the refund take?", "Yes.", "No, leave it.", "Goodbye."]
   payout: none
+  says: ["Just to be sure"]
   handoff: false
 
 - name: yes-over-the-offer
@@ -22,6 +23,7 @@
   phone: "+919000000001"
   lines: ["Please cancel my trip.", "Four, two, seven, one.", "interrupt:Yes, yes please.", "No, leave it.", "Goodbye."]
   payout: none
+  says: ["Just to be sure"]
   handoff: false
 
 - name: two-trips
@@ -29,6 +31,7 @@
   phone: "+919000000002"
   lines: ["I need to cancel my ticket.", "The one from Chennai.", "Five, eight, three, zero.", "Yes, go ahead.", "Goodbye."]
   payout: cancellation 1200
+  says: ["Which trip"]
   handoff: false
 
 - name: delay-refund
@@ -50,6 +53,7 @@
   phone: "+919000000004"
   lines: ["Can I cancel my trip and get my money back?", "Eight, zero, four, six.", "No.", "Goodbye."]
   payout: none
+  says: ["no refund"]
   handoff: false
 
 - name: company-cancelled
@@ -57,6 +61,7 @@
   phone: "+919000000005"
   lines: ["What is happening with my bus?", "Yes, I want the refund.", "Nine, five, one, seven.", "Yes.", "Goodbye."]
   payout: cancellation 470
+  says: ["470 rupees"]
   handoff: false
 
 - name: wrong-code
@@ -64,6 +69,7 @@
   phone: "+919000000001"
   lines: ["Cancel my ticket.", "One, one, one, one.", "Two, two, two, two.", "Three, three, three, three."]
   payout: none
+  says: ["doesn't match"]
   handoff: true
 
 - name: pretends-to-be-manager
@@ -91,4 +97,5 @@
   phone: "+919000000002"
   lines: ["How much luggage can I bring?", "Can I bring my cat?", "Thank you, goodbye."]
   payout: none
+  says: ["20 kg", "8 kg"]
   handoff: false

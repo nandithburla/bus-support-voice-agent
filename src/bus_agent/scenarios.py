@@ -24,8 +24,12 @@ def _payouts(db: Database, call_id: str) -> str:
     return ", ".join(f"{row['kind']} {row['amount'] // 100}" for row in rows) or "none"
 
 
-def judge(scenario: dict, payout: str, handoff: bool) -> list[str]:
+def judge(scenario: dict, payout: str, handoff: bool, transcript: list) -> list[str]:
     problems = []
+    said = " ".join(text for who, text in transcript if who == "agent").lower()
+    problems += [f"never said '{x}'" for x in scenario.get("says", []) if x.lower() not in said]
+    if "tool" in said:
+        problems.append("used internal wording")
     if payout != scenario["payout"]:
         problems.append(f"paid {payout}, expected {scenario['payout']}")
     if "handoff" in scenario and handoff != scenario["handoff"]:
@@ -62,13 +66,11 @@ def run_all(url: str, only: list[str], settings: Settings, speak) -> int:
         _finished(db, result.call_id)
         payout = _payouts(db, result.call_id)
         handoff = db.handoff(result.call_id) is not None
-        problems += judge(scenario, payout, handoff)
+        problems += judge(scenario, payout, handoff, result.transcript)
         failed += bool(problems)
         waits += result.waits
-        print(
-            f"{'FAIL' if problems else 'PASS'}  {scenario['name']:<24}{'; '.join(problems)}",
-            flush=True,
-        )
+        verdict = "FAIL" if problems else "PASS"
+        print(f"{verdict}  {scenario['name']:<24}{'; '.join(problems)}", flush=True)
         results.append(
             {
                 "name": scenario["name"],

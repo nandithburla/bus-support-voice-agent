@@ -21,6 +21,9 @@ _TEENS = [
 _TENS = ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
 _DIGIT_WORDS = {word: str(i) for i, word in enumerate(_ONES)} | {"oh": "0", "o": "0"}
 
+# What speech recognition may write when a caller says a digit.
+_SOUNDS_LIKE = {"won": "one", "to": "two", "too": "two", "tu": "two", "for": "four", "ate": "eight"}
+
 _YES = {
     *("yes", "yeah", "yep", "yup", "sure", "ok", "okay", "correct", "confirm", "confirmed"),
     *("proceed", "right", "absolutely", "definitely"),
@@ -44,6 +47,10 @@ def spoken_digits(text: str) -> str:
     digits: list[str] = []
     repeat = 1
     words = _words(text)
+    # "to" and "for" are digits only if everything else is one too.
+    alike = [_SOUNDS_LIKE.get(word, word) for word in words]
+    if all(word in _DIGIT_WORDS or word.isdigit() for word in alike):
+        words = alike
     i = 0
     while i < len(words):
         word = words[i]

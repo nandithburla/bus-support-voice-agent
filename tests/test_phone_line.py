@@ -86,7 +86,13 @@ class FakeSocket:
 def line(socket, conversation, words=(), **options) -> PhoneLine:
     heard = iter(words)
     return PhoneLine(
-        *(socket, "stream", conversation, lambda audio: next(heard), lambda text: tone(0.1)),
+        *(
+            socket,
+            "stream",
+            conversation,
+            lambda audio, digits: next(heard),
+            lambda text: tone(0.1),
+        ),
         show_transcript=True,
         **options,
     )
@@ -155,7 +161,9 @@ LIVE = Settings(
 
 @pytest.fixture
 def services(db):
-    return Services(db, model=None, transcribe=lambda audio: "", speak=lambda text: tone(0.1))
+    return Services(
+        db, model=None, transcribe=lambda audio, digits: "", speak=lambda text: tone(0.1)
+    )
 
 
 def post(client, path, form, token="secret"):
